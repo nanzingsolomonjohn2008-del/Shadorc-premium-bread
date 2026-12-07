@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log in | Shadorc Bakery</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body class="min-h-screen bg-bakery-warm p-4 text-stone-800">
+    <main class="account-card mx-auto mt-8 rounded-2xl bg-white p-5 shadow-xl">
+        <a href="/" class="font-bold text-bakery-800">SHADORC Bakery</a>
+        <h1 class="mt-4 font-serif text-2xl font-extrabold text-bakery-900">Log in</h1>
+        <p class="mt-1.5 text-sm text-stone-500">Log in to see your saved details and order history.</p>
+        <form method="post" class="mt-5 space-y-3">
+            {% csrf_token %}
+            {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+            {% for field in form %}
+            <div>
+                <label for="{{ field.id_for_label }}" class="block text-sm font-bold text-stone-700">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<p class="mt-1 text-sm text-red-600">{{ error }}</p>{% endfor %}
+                {% if field.name == "password" %}
+                <a class="mt-2 inline-block text-sm font-bold text-bakery-800" href="{% url 'password_reset' %}">Forgot Password?</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+            {% for error in form.non_field_errors %}<p class="text-sm text-red-600">{{ error }}</p>{% endfor %}
+            <button type="submit" class="w-full rounded-lg bg-bakery-800 py-2.5 font-bold text-amber-100">Log in</button>
+        </form>
+        <p class="mt-4 text-sm text-stone-600">New here? <a class="font-bold text-bakery-800" href="{% url 'customer_register' %}">Create an account</a></p>
+        <a href="/" class="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-stone-300 py-2.5 font-bold text-stone-600">Back to store</a>
+    </main>
+</body>
+</html>

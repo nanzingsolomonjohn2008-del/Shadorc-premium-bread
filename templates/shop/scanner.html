@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#78350f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Shardoc Scan">
+    <link rel="manifest" href="{% url 'pwa_manifest' %}">
+    <link rel="icon" href="/static/shop/icons/shardoc-scan.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/static/shop/icons/shardoc-scan-192.png">
+    <title>Shardoc Bread Scanner</title>
+    <style>
+        :root { color-scheme: light; font-family: system-ui, sans-serif; background: #fffaf0; color: #292524; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom)); }
+        main { width: min(100%, 34rem); margin: 0 auto; }
+        h1 { margin: .25rem 0; color: #78350f; }
+        .muted { color: #78716c; }
+        #reader { margin-top: 1rem; overflow: hidden; border-radius: 1rem; background: #1c1917; }
+        #result { margin-top: 1rem; padding: 1rem; border-radius: .75rem; background: #f5f5f4; }
+        #result.approved { color: #14532d; background: #dcfce7; }
+        #result.denied { color: #7f1d1d; background: #fee2e2; }
+        button { width: 100%; margin-top: .75rem; padding: .9rem; border: 0; border-radius: .75rem; background: #78350f; color: white; font: inherit; font-weight: 700; }
+        button:disabled { opacity: .55; }
+        #collect-button, #install-button { display: none; }
+        ul { padding-left: 1.25rem; }
+    </style>
+</head>
+<body>
+<form hidden>{% csrf_token %}</form>
+<main>
+    <header>
+        <h1>Shardoc Scan</h1>
+        <p class="muted">Scan a customer's paid-order QR code to verify pickup.</p>
+        <p><a href="{% url 'branch_notification_email' %}">Manage payment receipt email</a></p>
+    </header>
+    <div id="reader" aria-label="Order QR scanner"></div>
+    <section id="result" aria-live="polite">Starting the back camera…</section>
+    <button id="collect-button" type="button">Mark as Collected</button>
+    <button id="scan-again-button" type="button">Scan Another Order</button>
+    <button id="install-button" type="button">Install Scanner App</button>
+</main>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+    const result = document.getElementById("result");
+    if (typeof window.Html5Qrcode !== "function") {
+        result.className = "denied";
+        result.textContent = "The scanner could not load. Check your connection and reload.";
+    } else {
+    const collectButton = document.getElementById("collect-button");
+    const scanAgainButton = document.getElementById("scan-again-button");
+    const installButton = document.getElementById("install-button");
+    const csrfToken = document.querySelector('[name="csrfmiddlewaretoken"]').value;
+    let activeOrderId = null;
+    let handlingScan = false;
+    let deferredInstallPrompt = null;
+    const scanner = new Html5Qrcode("reader");
+
+    function playTone(frequency, durationMs, type) {
+        try {
+            const audio = new AudioContext();
+            const oscillator = audio.createOscillator();
+            const gain = audio.createGain();
+            oscillator.type = type;
+            oscillator.frequency.value = frequency;
+            gain.gain.setValueAtTime(0.12, audio.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + durationMs / 1000);
+            oscillator.connect(gain);
+            gain.connect(audio.destination);
+            oscillator.start();
+            oscillator.stop(audio.currentTime + durationMs / 1000);
+            oscillator.onended = () => audio.close();
+        } catch (error) {
+            console.warn("Scanner sound is unavailable.", error);
+        }
+    }
+
+    function showResult(message, approved) {
+        result.className = approved ? "approved" : "denied";
+        result.textContent = message;
+        playTone(approved ? 880 : 220, approved ? 240 : 500, approved ? "sine" : "square");
+    }
+
+    async function sendAction(orderId, action) {
+        const response = await fetch("{% url 'scanner_order_action' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrfToken
+            },
+            body: JSON.stringify({ order_id: orderId, action })
+        });
+        const data = await response.json();
+        if (!response.ok && response.status !== 403) {
+            throw new Error(data.message || "Could not verify this order.");
+        }
+        return data;
+    }
+
+    async function onScanSuccess(decodedText) {
+        if (handlingScan) return;
+        handlingScan = true;
+        try {
+            const scannedUrl = new URL(decodedText);
+            if (scannedUrl.origin !== window.location.origin ||
+                !scannedUrl.pathname.startsWith("/staff/verify/")) {
+                showResult("DENIED — This QR code is not a Shardoc pickup code.", false);
+                activeOrderId = null;
+                return;
+            }
+            const orderId = scannedUrl.pathname.split("/").filter(Boolean).pop();
+            const data = await sendAction(orderId, "verify");
+            if (data.result !== "APPROVED") {
+                showResult(`${data.result || "DENIED"} — ${data.message}`, false);
+                activeOrderId = null;
+                return;
+            }
+            activeOrderId = orderId;
+            const items = data.items.map(item => `${item.quantity} × ${item.name}`).join(", ");
+            showResult(`APPROVED — ${data.pickup_code} · ${data.branch} · ${items}`, true);
+            collectButton.style.display = "block";
+        } catch (error) {
+            showResult(`DENIED — ${error.message || "Invalid QR code."}`, false);
+            activeOrderId = null;
+        }
+    }
+
+    collectButton.addEventListener("click", async () => {
+        if (!activeOrderId) return;
+        collectButton.disabled = true;
+        try {
+            const data = await sendAction(activeOrderId, "collect");
+            if (data.result === "COLLECTED") {
+                showResult(`APPROVED — ${data.pickup_code} marked as collected.`, true);
+                activeOrderId = null;
+                collectButton.style.display = "none";
+            } else {
+                showResult(`${data.result || "DENIED"} — ${data.message}`, false);
+                collectButton.style.display = "none";
+                activeOrderId = null;
+            }
+        } catch (error) {
+            showResult(`DENIED — ${error.message}`, false);
+        } finally {
+            collectButton.disabled = false;
+        }
+    });
+
+    scanAgainButton.addEventListener("click", () => {
+        activeOrderId = null;
+        handlingScan = false;
+        collectButton.style.display = "none";
+        result.className = "";
+        result.textContent = "Ready to scan another order.";
+    });
+
+    window.addEventListener("beforeinstallprompt", event => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        installButton.style.display = "block";
+    });
+    installButton.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installButton.style.display = "none";
+    });
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("{% url 'pwa_service_worker' %}")
+            .catch(error => console.error("Could not register the scanner service worker.", error));
+    }
+
+    scanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        onScanSuccess,
+        () => {}
+    ).then(() => {
+        result.textContent = "Camera is ready. Point it at a paid-order QR code.";
+    }).catch(error => {
+        showResult(`Camera denied or unavailable: ${error}`, false);
+    });
+    }
+</script>
+</body>
+</html>

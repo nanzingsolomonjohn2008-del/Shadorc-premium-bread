@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Paid receipt | Shardoc Bread</title>
+</head>
+<body>
+<main>
+    <h1>Payment receipt</h1>
+    <strong>PAID</strong>
+    {% for order in orders %}
+    <section>
+        <h2>{{ order.pickup_code }} — {{ order.branch.display_name }}</h2>
+        <p>Pickup: {{ order.branch.address|default:"Address not provided" }}</p>
+        <ul>
+            {% for item in order.items.all %}
+            <li>{{ item.quantity }} × {{ item.product_name }} — ₦{{ item.line_total|floatformat:"-2" }}</li>
+            {% endfor %}
+        </ul>
+        <p>Branch subtotal: ₦{{ order.total_amount|floatformat:"-2" }}</p>
+        <p>Service fee: ₦{{ order.service_fee|floatformat:"-2" }}</p>
+        <img src="{{ order.qr_code }}" alt="QR code for {{ order.pickup_code }}">
+        <p><a href="{% url 'branch_verify_order' order.order_id %}">Pickup verification link</a></p>
+    </section>
+    {% endfor %}
+    <h2>Total paid: ₦{{ total_paid|floatformat:"-2" }}</h2>
+</main>
+</body>
+</html>

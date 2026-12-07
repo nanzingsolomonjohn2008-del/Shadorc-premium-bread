@@ -1,0 +1,18 @@
+{% extends "shop/info_base.html" %}
+
+{% block page_title %}About Shadorc{% endblock %}
+
+{% block page_content %}
+<section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8" aria-labelledby="about-title">
+    <div class="grid items-center gap-8 rounded-2xl bg-white p-6 shadow-sm sm:p-8 md:grid-cols-2">
+        <div>
+            <p class="text-sm font-bold uppercase tracking-wide text-amber-700">{{ site_content.subtitle }}</p>
+            <h1 id="about-title" class="mt-2 font-serif text-3xl font-extrabold text-bakery-900">{{ site_content.title }}</h1>
+            <p class="mt-4 whitespace-pre-line text-sm leading-relaxed text-stone-600">{{ site_content.description }}</p>
+        </div>
+        {% if site_content.image_url|slice:":8" == "https://" or site_content.image_url|slice:":7" == "/media/" %}
+        <img src="{{ site_content.image_url }}" alt="{{ site_content.title }}" class="max-h-80 w-full rounded-xl object-cover" loading="lazy" decoding="async">
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

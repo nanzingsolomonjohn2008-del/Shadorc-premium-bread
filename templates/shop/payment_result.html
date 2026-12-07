@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Payment status | Shadorc Bakery</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body class="min-h-screen bg-bakery-warm p-4 text-stone-800">
+    <main class="mx-auto mt-10 max-w-xl rounded-2xl bg-white p-6 text-center shadow-xl sm:p-8">
+        {% if success %}
+        <h1 class="font-serif text-3xl font-extrabold text-bakery-900">Payment confirmed</h1>
+        <p class="mt-3 text-stone-600">{{ message }}</p>
+        {% if email_sent %}
+        <p class="mt-2 text-sm text-stone-500">Your itemized payment receipt was emailed to you.</p>
+        {% else %}
+        <p class="mt-2 text-sm text-amber-700">Payment is confirmed, but the email receipt could not be sent. Please contact the bakery.</p>
+        {% endif %}
+        <script>
+            {% for key in cart_storage_keys %}
+            localStorage.removeItem("{{ key }}");
+            {% endfor %}
+        </script>
+        {% else %}
+        <h1 class="font-serif text-3xl font-extrabold text-bakery-900">Payment not confirmed</h1>
+        <p class="mt-3 text-stone-600">{{ message }}</p>
+        <p class="mt-2 text-sm text-stone-500">Your cart has been kept. If you were charged, contact the bakery before paying again.</p>
+        {% endif %}
+        <a href="/" class="mt-6 inline-flex rounded-lg bg-bakery-800 px-5 py-3 font-bold text-amber-100">Return to the bakery</a>
+    </main>
+</body>
+</html>

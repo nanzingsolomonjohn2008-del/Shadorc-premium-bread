@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Account settings | Shadorc Bakery</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body class="min-h-screen bg-bakery-warm p-4 text-stone-800">
+    <main class="account-card mx-auto mt-8 rounded-2xl bg-white p-5 shadow-xl">
+        <a href="/" class="font-bold text-bakery-800">SHADORC Bakery</a>
+        <h1 class="mt-4 font-serif text-2xl font-extrabold text-bakery-900">Account settings</h1>
+        <p class="mt-1.5 text-sm text-stone-500">Your account type is set by the order flow you register for.</p>
+        <dl class="mt-5 space-y-3 text-sm">
+            <div><dt class="font-bold text-stone-700">Account type</dt><dd>{{ profile.get_account_type_display }}</dd></div>
+            <div><dt class="font-bold text-stone-700">Full name</dt><dd>{{ profile.full_name }}</dd></div>
+            <div><dt class="font-bold text-stone-700">Phone</dt><dd>{{ profile.phone }}</dd></div>
+            <div><dt class="font-bold text-stone-700">Email</dt><dd>{{ profile.user.email }}</dd></div>
+            {% if profile.account_type == "retailer" %}<div><dt class="font-bold text-stone-700">Business name</dt><dd>{{ profile.business_name }}</dd></div>{% endif %}
+        </dl>
+        <a href="{% url 'retailer_order' %}" class="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-amber-500 py-2.5 font-bold text-white">Retail / Bulk Order</a>
+        <a href="{% url 'home' %}" class="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-stone-300 py-2.5 font-bold text-stone-600">Back to store</a>
+    </main>
+</body>
+</html>

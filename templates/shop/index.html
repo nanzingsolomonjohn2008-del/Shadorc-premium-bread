@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shadorc Premium Bread | Jos, Plateau State</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'styles.css' %}?v=7">
+    <script>
+        document.addEventListener("error", event => {
+            const image = event.target;
+            if (!(image instanceof HTMLImageElement)) return;
+            const fallback = document.createElement("div");
+            fallback.className = `${image.className} image-fallback`;
+            fallback.setAttribute("role", "img");
+            fallback.setAttribute("aria-label", image.alt || "Image unavailable");
+            fallback.textContent = "🥖";
+            image.replaceWith(fallback);
+        }, true);
+    </script>
+</head>
+<body class="bg-bakery-warm text-stone-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+    <div class="bg-bakery-900 text-amber-200 text-xs py-2 px-4 text-center font-medium">
+        Freshly baked batches ready daily across our Jos locations!
+    </div>
+
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
+        <div class="site-header-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="/" class="header-brand flex items-center gap-2">
+                <span class="header-brand-icon text-3xl">🥖</span>
+                <div>
+                    <span class="header-brand-name text-2xl font-extrabold font-serif tracking-tight text-bakery-900 block leading-none">SHADORC</span>
+                    <span class="header-brand-subtitle text-[10px] tracking-widest uppercase font-semibold text-bakery-600">Bakery & Pastries</span>
+                </div>
+            </a>
+            <div class="header-actions flex items-center gap-4">
+                <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-stone-600">
+                    <a href="#choose-branch">Our Bakery</a>
+                    <a href="#branches">Jos Branches</a>
+                    <a href="{% url 'about' %}">About</a>
+                    <a href="{% url 'services' %}">Our Services</a>
+                </nav>
+                <div class="header-action-group flex items-center gap-2 sm:gap-4">
+                    {% if current_order_type == "retailer" %}
+                    <form method="post" action="{% url 'switch_to_customer' %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="header-mode-button rounded-full border border-bakery-800 px-3 py-2 text-xs sm:px-4 sm:py-2.5 sm:text-sm font-bold text-bakery-800 transition hover:bg-amber-50 whitespace-nowrap"><span class="header-full-label">Switch to Customer</span><span class="header-compact-label">Customer</span></button>
+                    </form>
+                    {% elif request.user.is_authenticated %}
+                    <a href="{% url 'retailer_order' %}" class="header-mode-button rounded-full border border-bakery-800 px-3 py-2 text-xs sm:px-4 sm:py-2.5 sm:text-sm font-bold text-bakery-800 transition hover:bg-amber-50 whitespace-nowrap"><span class="header-full-label">Retail / Bulk Order</span><span class="header-compact-label">Retail</span></a>
+                    {% else %}
+                    <a href="{% url 'customer_login' %}?next={% url 'retailer_order' %}" class="header-mode-button rounded-full border border-bakery-800 px-3 py-2 text-xs sm:px-4 sm:py-2.5 sm:text-sm font-bold text-bakery-800 transition hover:bg-amber-50 whitespace-nowrap"><span class="header-full-label">Retail / Bulk Order</span><span class="header-compact-label">Retail</span></a>
+                    {% endif %}
+                    <button id="open-cart-btn" class="header-cart-button relative bg-amber-500 hover:bg-amber-600 text-white font-bold p-3 sm:px-4 sm:py-2.5 rounded-full flex items-center gap-2 shadow-md transition" aria-label="View Shopping Cart">
+                        <span class="text-lg">🛍️</span>
+                        <span class="hidden sm:inline text-sm">Cart</span>
+                        <span id="cart-counter" class="bg-bakery-900 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                    </button>
+                    {% if request.user.is_authenticated %}
+                    <details class="header-settings">
+                        <summary class="header-profile-trigger" aria-label="Open profile menu">
+                            <span aria-hidden="true">👤</span>
+                            <span class="header-profile-name">{% if customer_profile %}{{ customer_profile.full_name }}{% else %}{{ request.user.get_full_name|default:request.user.username }}{% endif %}</span>
+                            <span class="header-profile-caret" aria-hidden="true">▾</span>
+                        </summary>
+                        <div class="header-settings-menu">
+                            <div class="header-profile-details">
+                                <span class="header-profile-heading">My Profile</span>
+                                {% if customer_profile %}
+                                <p>{{ customer_profile.full_name }}</p>
+                                <p>{{ customer_profile.phone }}</p>
+                                {% else %}
+                                <p>{{ request.user.get_full_name|default:request.user.username }}</p>
+                                <p>{{ request.user.email }}</p>
+                                {% endif %}
+                            </div>
+                            {% if customer_profile %}<a href="{% url 'customer_profile_settings' %}">Account Settings</a>{% endif %}
+                            <a href="{% url 'customer_orders' %}">My Orders</a>
+                            <form action="{% url 'customer_logout' %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit">Log out</button>
+                            </form>
+                        </div>
+                    </details>
+                    {% else %}
+                    <a class="header-account-link" href="{% url 'customer_login' %}">Log In</a>
+                    <a class="header-signup-link" href="{% url 'customer_register' %}">Sign Up</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <section class="relative bg-gradient-to-b from-amber-100/60 via-amber-50/40 to-bakery-warm pt-12 pb-20 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 bg-amber-200/60 text-bakery-800 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide uppercase">
+                        Fresh Out Of The Oven in Jos
+                    </div>
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-extrabold text-bakery-900 leading-tight">Soft, Golden & Irresistibly Fresh Loaves.</h1>
+                    <p class="text-stone-600 text-base sm:text-lg max-w-xl mx-auto lg:mx-0">Baked with whole ingredients for families and businesses across Jos.</p>
+                    <a href="#choose-branch" class="inline-flex w-full sm:w-auto bg-bakery-800 hover:bg-bakery-900 text-amber-100 font-bold px-8 py-4 rounded-xl shadow-lg transition items-center justify-center">Shop Store</a>
+                </div>
+                <div class="lg:col-span-5">
+                    <div class="hero-store-image relative mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-amber-50">
+                        <img src="{% if site_settings.store_image %}{{ site_settings.store_image.url }}{% else %}https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=480&q=60{% endif %}" alt="Freshly baked artisan bread" class="w-full object-cover object-center" fetchpriority="high" decoding="async">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="choose-branch" class="branch-selection">
+            <div class="branch-selection-inner">
+                <div class="branch-selection-heading">
+                    <span class="text-bakery-600 font-bold uppercase text-xs tracking-widest">Made fresh near you</span>
+                    <h2 class="font-serif text-3xl font-extrabold text-bakery-900 mt-1">{% if current_order_type == "retailer" %}Choose a Branch for Retail / Bulk Order{% else %}Choose Your Order Branch{% endif %}</h2>
+                    <p class="text-stone-600 text-sm mt-1">Select a branch to view its products.</p>
+                </div>
+                <div class="branch-choice-grid">
+                    {% for branch in branches %}
+                    <button type="button" class="branch-choice" data-branch-id="{{ branch.id }}" data-branch-name="{{ branch.display_name }}" aria-pressed="false">
+                        <span class="branch-choice-number">{{ forloop.counter|stringformat:"02d" }}</span>
+                        <span class="branch-choice-copy">
+                            <span class="branch-choice-name">{{ branch.display_name }}</span>
+                        </span>
+                        <span class="branch-choice-check" aria-hidden="true">✓</span>
+                    </button>
+                    {% empty %}
+                    <p class="text-stone-500 text-sm">No branches are available yet.</p>
+                    {% endfor %}
+                </div>
+                <p id="selected-branch-message" class="branch-selection-message" aria-live="polite">Choose a branch to see its products.</p>
+            </div>
+        </section>
+
+        {% if featured_products %}
+        <section id="popular-picks" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" aria-labelledby="featured-heading">
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <span class="text-bakery-600 font-bold uppercase text-xs tracking-widest">Fresh from our ovens</span>
+                <h2 id="featured-heading" class="font-serif text-3xl font-extrabold text-bakery-900 mt-1">Popular Picks</h2>
+            </div>
+            <div class="featured-product-grid grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
+                {% for product in featured_products %}
+                <article class="featured-product-card bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+                    <div class="featured-product-branch px-5 pt-4">
+                        <span class="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-bakery-800">{{ product.branch.display_name }}</span>
+                    </div>
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="featured-product-image w-full h-48 object-cover mt-3" loading="lazy" decoding="async">
+                    {% else %}
+                    <div class="featured-product-image w-full h-48 flex items-center justify-center bg-stone-100 text-5xl mt-3" aria-hidden="true">🥖</div>
+                    {% endif %}
+                    <div class="featured-product-details p-5">
+                        <span class="text-xs font-semibold text-bakery-600 uppercase">{{ product.category.name }}</span>
+                        <h3 class="font-bold text-stone-900 text-lg mt-1">{{ product.name }}</h3>
+                        <p class="text-xs text-stone-500 mt-1">{{ product.size }}</p>
+                        <p class="text-xl font-extrabold text-stone-900 mt-3">₦{{ product.price|floatformat:"-2" }}</p>
+                        <p class="mt-2 text-xs font-bold {% if product.in_stock %}text-emerald-700{% else %}text-red-700{% endif %}">
+                            {% if product.in_stock %}Available{% else %}Out of stock{% endif %}
+                        </p>
+                    </div>
+                    <div class="featured-product-action px-5 pb-5">
+                        {% if product.in_stock %}
+                        <button onclick="quickOrder({{ product.id }})" class="w-full bg-bakery-800 hover:bg-bakery-900 text-amber-100 font-bold py-2 rounded-lg text-xs transition tracking-wide">
+                            Order Now
+                        </button>
+                        {% else %}
+                        <button type="button" disabled class="w-full cursor-not-allowed rounded-lg bg-stone-200 py-2 text-xs font-bold text-stone-500">
+                            Currently Sold Out
+                        </button>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <section id="store" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16" hidden>
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span id="store-branch-label" class="store-branch-label" hidden></span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-bakery-900">{% if current_order_type == "retailer" %}Retail / Bulk Products{% else %}Our Bakery Shelves{% endif %}</h2>
+                <p id="store-branch-description" class="text-stone-500 text-sm sm:text-base mt-2">Select a branch to see its products.</p>
+            </div>
+            <div id="category-tabs" class="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto pb-4 no-scrollbar mb-10"></div>
+            <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6"></div>
+        </section>
+
+        <section id="branches" class="bg-amber-100/50 border-y border-amber-200/60 py-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-xl mx-auto mb-6">
+                    <h2 class="font-serif text-3xl font-extrabold text-bakery-900">Our Branches in Jos</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {% for branch in branches %}
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200">
+                        <div class="w-8 h-8 rounded-lg bg-amber-100 text-bakery-900 flex items-center justify-center font-bold mb-3">{{ forloop.counter|stringformat:"02d" }}</div>
+                        <h3 class="text-base font-bold text-stone-900">{{ branch.display_name }}</h3>
+                        <p class="text-stone-500 text-xs mt-1">{{ branch.address|default:"Address not provided" }}</p>
+                        <p class="mt-3 text-xs font-semibold text-emerald-600">{% if branch.opening_hours %}Open {{ branch.opening_hours }}{% else %}Hours not provided{% endif %}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="cart-drawer-overlay" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 hidden"></div>
+    <div id="cart-drawer" data-service-fee="{{ service_fee }}" class="cart-drawer fixed top-0 right-0 h-full bg-white z-50 shadow-2xl flex flex-col cart-closed transition-transform duration-300">
+        <div class="p-5 border-b border-stone-200 flex items-center justify-between bg-stone-50">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">🛍️</span>
+                <h3 class="font-bold text-stone-900 text-lg">Your Fresh Cart</h3>
+            </div>
+            <button id="close-cart-btn" class="p-2 text-stone-400 hover:text-stone-700 rounded-lg" aria-label="Close cart">✕</button>
+        </div>
+        <div id="cart-items" class="flex-grow overflow-y-auto p-5 space-y-4"></div>
+        <div class="p-5 border-t border-stone-200 bg-stone-50 space-y-4">
+            <div class="flex items-center justify-between text-base font-medium text-stone-600">
+                <span>Subtotal:</span>
+                <span id="cart-subtotal" class="font-extrabold text-bakery-900 text-xl">₦0</span>
+            </div>
+            <p id="cart-stock-message" class="hidden text-sm text-red-700"></p>
+            {% if current_order_type == "retailer" %}
+            <p id="retailer-minimum-message" class="hidden text-sm text-red-700"></p>
+            {% endif %}
+            <button id="checkout-btn" class="w-full bg-bakery-800 text-amber-100 font-bold py-3 rounded-xl">Proceed to Order</button>
+        </div>
+    </div>
+
+    <div id="payment-method-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-stone-900/60 p-4">
+        <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
+            <h3 class="font-serif text-2xl font-bold text-bakery-900">Choose how to order</h3>
+            <p class="mt-2 text-sm text-stone-500">All orders are for collection at the selected branch. Choose WhatsApp or pay online securely with Paystack.</p>
+            <div class="mt-5 space-y-3">
+                <button type="button" id="whatsapp-payment-btn" class="w-full rounded-lg bg-bakery-800 py-3 font-bold text-amber-100">Order through WhatsApp</button>
+                <button type="button" id="paystack-payment-btn" class="w-full rounded-lg border border-bakery-800 py-3 font-bold text-bakery-800" {% if not paystack_enabled %}disabled{% endif %}>
+                    {% if paystack_enabled %}Pay online with Paystack{% else %}Pay online (not configured yet){% endif %}
+                </button>
+                {% if not paystack_enabled %}<p class="text-xs text-stone-500">Online payment will be available after the main admin configures Paystack.</p>{% endif %}
+            </div>
+            <button type="button" id="cancel-payment-method-btn" class="mt-5 w-full rounded-lg border border-stone-300 py-3 font-bold text-stone-600">Cancel</button>
+        </div>
+    </div>
+
+    <div id="name-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-stone-900/60 p-4">
+        <form id="customer-form" class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
+            {% csrf_token %}
+            <h3 class="font-serif text-2xl font-bold text-bakery-900">Who is ordering?</h3>
+            <p class="mt-1 text-sm text-stone-500">Your order will be ready for collection at the selected branch.</p>
+            <label class="mt-5 block text-sm font-bold text-stone-700" for="customer-name">Your name</label>
+            <input id="customer-name" name="customer_name" required maxlength="150" class="mt-2 w-full rounded-lg border border-stone-300 px-3 py-3" placeholder="Full name" value="{% if customer_profile %}{{ customer_profile.full_name }}{% endif %}" {% if customer_profile %}readonly{% endif %}>
+            <label class="mt-4 block text-sm font-bold text-stone-700" for="customer-phone">Phone number</label>
+            <input id="customer-phone" name="customer_phone" required maxlength="20" class="mt-2 w-full rounded-lg border border-stone-300 px-3 py-3" placeholder="0803 000 0000" value="{% if customer_profile %}{{ customer_profile.phone }}{% endif %}" {% if customer_profile %}readonly{% endif %}>
+            {% if customer_profile and customer_profile.account_type == "retailer" %}
+            <p class="mt-3 text-sm text-stone-600">Business: <strong>{{ customer_profile.business_name }}</strong></p>
+            {% endif %}
+            {% if current_order_type == "retailer" %}
+            <label class="mt-4 block text-sm font-bold text-stone-700" for="pickup-date">Pickup date</label>
+            <input id="pickup-date" name="pickup_date" type="date" required class="mt-2 w-full rounded-lg border border-stone-300 px-3 py-3">
+            <label class="mt-4 block text-sm font-bold text-stone-700" for="pickup-time">Pickup time</label>
+            <input id="pickup-time" name="pickup_time" type="time" required class="mt-2 w-full rounded-lg border border-stone-300 px-3 py-3">
+            {% endif %}
+            <div id="customer-email-field" class="hidden">
+                <label class="mt-4 block text-sm font-bold text-stone-700" for="customer-email">Email address</label>
+                <input id="customer-email" name="customer_email" type="email" maxlength="254" class="mt-2 w-full rounded-lg border border-stone-300 px-3 py-3" placeholder="you@example.com" value="{% if customer_profile %}{{ customer_profile.user.email }}{% endif %}" {% if customer_profile %}readonly{% endif %}>
+            </div>
+            <div id="paystack-total-summary" class="hidden mt-4 space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-4">
+                <div class="flex justify-between gap-3 text-sm text-stone-600">
+                    <span>Subtotal:</span>
+                    <span id="paystack-checkout-subtotal">₦0</span>
+                </div>
+                <div class="flex justify-between gap-3 text-sm text-stone-600">
+                    <span>Service Fee:</span>
+                    <span id="paystack-checkout-service-fee">₦0</span>
+                </div>
+                <div class="flex justify-between gap-3 border-t border-amber-200 pt-2 font-bold text-stone-800">
+                    <span>Total to Pay:</span>
+                    <span id="paystack-checkout-total" class="text-bakery-900">₦0</span>
+                </div>
+            </div>
+            <div id="order-branches" class="mt-4 space-y-3"></div>
+            <p id="order-error" class="mt-3 hidden text-sm text-red-600" role="alert" aria-live="polite"></p>
+            <div class="mt-6 flex gap-3">
+                <button type="button" id="cancel-name-btn" class="flex-1 rounded-lg border border-stone-300 py-3 font-bold text-stone-600">Cancel</button>
+                <button type="submit" class="flex-1 rounded-lg bg-bakery-800 py-3 font-bold text-amber-100">Continue</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="order-confirmation" class="fixed inset-0 z-[70] hidden items-center justify-center bg-stone-900/60 p-4">
+        <div class="w-full max-w-sm rounded-2xl bg-white p-4 shadow-2xl">
+            <h3 class="font-serif text-xl font-bold text-bakery-900">Orders ready</h3>
+            <p class="mt-1.5 text-sm text-stone-500">Your orders are for collection at the selected branches. Open each branch’s WhatsApp message to send it.</p>
+            <div id="order-confirmation-links" class="mt-3 space-y-2"></div>
+            <button type="button" id="close-order-confirmation" class="mt-3 w-full rounded-lg border border-stone-300 py-2.5 font-bold text-stone-600">Done</button>
+        </div>
+    </div>
+
+    <footer class="bg-bakery-900 text-stone-300 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-10 w-full pb-8 border-b border-stone-800">
+                <div class="space-y-4 md:col-span-1">
+                <span class="text-2xl font-serif font-extrabold text-amber-100">SHADORC</span>
+                <p class="text-stone-400 text-sm mt-2">Premium bread and pastries baked fresh in Jos.</p>
+                <div class="flex flex-wrap gap-2">
+                    <a href="{% url 'about' %}" class="rounded-lg border border-amber-200/50 px-3 py-2 text-xs font-bold text-amber-100 hover:bg-white/10">About</a>
+                    <a href="{% url 'services' %}" class="rounded-lg border border-amber-200/50 px-3 py-2 text-xs font-bold text-amber-100 hover:bg-white/10">Our Services</a>
+                </div>
+                </div>
+                <div class="space-y-2 md:col-span-2">
+                    <h4 class="text-amber-100 font-bold text-sm tracking-wide uppercase">Jos Bakery Hubs</h4>
+                    <ul class="text-stone-400 text-sm space-y-2">
+                        {% for branch in branches %}
+                        <li><strong>{{ branch.display_name }}:</strong> {{ branch.address|default:"Address not provided" }}</li>
+                        {% empty %}
+                        <li>Branch locations will be listed here.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="space-y-2">
+                    <h4 class="text-amber-100 font-bold text-sm tracking-wide uppercase">Customer Care</h4>
+                    <ul class="text-stone-400 text-sm space-y-2">
+                        {% for branch in branches %}
+                        <li>
+                            <strong>{{ branch.display_name }}:</strong>
+                            {% if branch.customer_care_tel %}
+                            <a href="tel:{{ branch.customer_care_tel }}" class="text-amber-400 font-bold">{{ branch.customer_care_number }}</a>
+                            {% else %}
+                            <span>{{ branch.customer_care_number|default:"Not provided" }}</span>
+                            {% endif %}
+                        </li>
+                        {% empty %}
+                        <li>Branch phone numbers will be listed here.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="w-full pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-400 gap-4">
+                <p>&copy; 2026 Shadorc Premium Bread Bakery Ltd. All Rights Reserved.</p>
+                <p>
+                    {% if site_settings and site_settings.developer_whatsapp_number %}
+                    <a href="{{ site_settings.developer_whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-400 hover:text-amber-300 underline underline-offset-4">Developed with ❤️ by {{ site_settings.developer_whatsapp_number }}</a>
+                    {% else %}
+                    Developed with ❤️ by
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const categories = [
+            {% for category in categories %}
+            { id: {{ category.id }}, branchId: {{ category.branch_id }}, name: "{{ category.name|escapejs }}" },
+            {% endfor %}
+        ];
+        const branches = [
+            {% for branch in branches %}
+            {
+                id: {{ branch.id }},
+                name: "{{ branch.display_name|escapejs }}",
+                address: "{{ branch.address|default:'Address not provided'|escapejs }}",
+                openingHours: "{{ branch.opening_hours|default:'Hours not provided'|escapejs }}",
+                minimumRetailerOrderAmount: Number("{{ branch.minimum_retailer_order_amount }}")
+            },
+            {% endfor %}
+        ];
+        const products = [
+                {% for product in products %}
+                {
+                    id: {{ product.id }},
+                    branchId: {{ product.branch_id }},
+                    branchName: "{{ product.branch.display_name|escapejs }}",
+                    name: "{{ product.name|escapejs }}",
+                    size: "{{ product.size|escapejs }}",
+                    categoryId: {{ product.category_id }},
+                    category: "{{ product.category.name|escapejs }}",
+                    orderType: "{{ product.order_type|escapejs }}",
+                    price: "{{ product.price|escapejs }}",
+                    description: "{{ product.description|escapejs }}",
+                    image: "{% if product.image %}{{ product.image.url|escapejs }}{% endif %}",
+                    inStock: {{ product.in_stock|yesno:"true,false" }},
+                    stockQuantity: {{ product.stock_quantity }}
+                },
+                {% endfor %}
+        ];
+        const currentOrderType = "{{ current_order_type|escapejs }}";
+        const cartStorageKey = currentOrderType === "retailer"
+            ? "shadorc_retailer_cart"
+            : "shadorc_cart";
+        function loadCart() {
+            try {
+                const storedCart = localStorage.getItem(cartStorageKey);
+                const parsedCart = storedCart ? JSON.parse(storedCart) : [];
+                if (!Array.isArray(parsedCart)) return [];
+                return parsedCart.slice(0, 100).map(item => {
+                    if (!item || typeof item !== "object") return null;
+                    const id = Number(item.id);
+                    const branchId = Number(item.branchId);
+                    const quantity = Number(item.quantity);
+                    const product = products.find(candidate => candidate.id === id);
+                    const price = product ? Number(product.price) : Number(item.price);
+                    const savedImage = String(item.image || "");
+                    if (
+                        !Number.isSafeInteger(id) ||
+                        id <= 0 ||
+                        !Number.isSafeInteger(branchId) ||
+                        branchId <= 0 ||
+                        !Number.isSafeInteger(quantity) ||
+                        quantity <= 0 ||
+                        quantity > 10000 ||
+                        !Number.isFinite(price) ||
+                        price < 0
+                    ) return null;
+                    return {
+                        id,
+                        branchId,
+                        branchName: product ? product.branchName : String(item.branchName || "").slice(0, 120),
+                        name: product ? product.name : String(item.name || "").slice(0, 150),
+                        size: product ? product.size : String(item.size || "").slice(0, 100),
+                        price,
+                        image: product
+                            ? product.image
+                            : (savedImage.startsWith("/media/") ? savedImage : ""),
+                        quantity
+                    };
+                }).filter(Boolean);
+            } catch (error) {
+                console.warn("The saved cart could not be loaded.", error);
+                return [];
+            }
+        }
+        let cart = loadCart();
+        let currentFilter = "All";
+        let selectedBranchId = null;
+        let selectedBranchName = null;
+
+        const productGrid = document.getElementById("product-grid");
+        const drawer = document.getElementById("cart-drawer");
+        const paystackServiceFee = Number(drawer.dataset.serviceFee);
+        const overlay = document.getElementById("cart-drawer-overlay");
+        const nameModal = document.getElementById("name-modal");
+        const paymentMethodModal = document.getElementById("payment-method-modal");
+        let selectedPaymentMethod = "whatsapp";
+
+        document.querySelectorAll(".branch-choice").forEach(button => {
+            button.addEventListener("click", () => selectBranch(button));
+        });
+        function selectBranch(button) {
+            selectedBranchId = Number(button.dataset.branchId);
+            selectedBranchName = button.dataset.branchName;
+            document.getElementById("store").hidden = false;
+            const popularPicks = document.getElementById("popular-picks");
+            if (popularPicks) popularPicks.hidden = true;
+            document.querySelectorAll(".branch-choice").forEach(item => {
+                item.setAttribute("aria-pressed", String(item === button));
+            });
+            document.getElementById("selected-branch-message").textContent =
+                `${selectedBranchName} selected. Its products are shown below.`;
+            document.getElementById("store-branch-label").textContent = `${selectedBranchName} Branch`;
+            document.getElementById("store-branch-label").hidden = false;
+            document.getElementById("store-branch-description").textContent =
+                `Browse products available at ${selectedBranchName}.`;
+            renderCategoryTabs();
+            filterCategory("All");
+            document.getElementById("store").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function filterCategory(category) {
+            currentFilter = category;
+            document.querySelectorAll(".category-tab").forEach(button => {
+                const active = button.dataset.category === category;
+                button.classList.toggle("bg-bakery-900", active);
+                button.classList.toggle("text-white", active);
+                button.classList.toggle("bg-white", !active);
+                button.classList.toggle("text-stone-600", !active);
+            });
+            renderProducts();
+        }
+
+        function renderCategoryTabs() {
+            const tabs = document.getElementById("category-tabs");
+            tabs.innerHTML = "";
+            const all = document.createElement("button");
+            all.type = "button";
+            all.dataset.category = "All";
+            all.className = "category-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap bg-bakery-900 text-white";
+            all.textContent = "All Items";
+            all.addEventListener("click", () => filterCategory("All"));
+            tabs.appendChild(all);
+
+            categories
+                .filter(category =>
+                    category.branchId === selectedBranchId &&
+                    products.some(product =>
+                        product.branchId === selectedBranchId &&
+                        product.categoryId === category.id &&
+                        product.orderType === currentOrderType
+                    )
+                )
+                .forEach(category => {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.dataset.category = String(category.id);
+                    button.className = "category-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-stone-600 border border-stone-200";
+                    button.textContent = category.name;
+                    button.addEventListener("click", () => filterCategory(String(category.id)));
+                    tabs.appendChild(button);
+                });
+        }
+
+        function renderProducts() {
+            productGrid.innerHTML = "";
+            if (!selectedBranchId) {
+                productGrid.innerHTML = '<p class="text-stone-500 text-sm col-span-full text-center">Choose a branch above to view its products.</p>';
+                return;
+            }
+            const filtered = products.filter(product =>
+                product.branchId === selectedBranchId &&
+                product.orderType === currentOrderType &&
+                (currentFilter === "All" || String(product.categoryId) === currentFilter)
+            );
+            if (!filtered.length) {
+                productGrid.innerHTML = '<p class="text-stone-500 text-sm col-span-full text-center">No products in this category yet.</p>';
+                return;
+            }
+            filtered.forEach(product => {
+                const card = document.createElement("article");
+                card.className = `product-card bg-white rounded-2xl border ${product.inStock ? "border-stone-200 shadow-sm hover:shadow-md" : "border-red-100 bg-stone-50 opacity-90"} overflow-hidden flex flex-col justify-between transition duration-200`;
+                card.innerHTML = `
+                    <div>
+                        <div class="product-card-image relative h-64 w-full overflow-hidden bg-stone-100">
+                            ${product.image ? `<img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105" loading="lazy" decoding="async">` : '<div class="w-full h-full flex items-center justify-center text-5xl">🥖</div>'}
+                            <div class="absolute top-3 left-3 flex flex-wrap gap-1">
+                                <span class="bg-bakery-900/90 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">${escapeHtml(product.size)}</span>
+                            </div>
+                            ${!product.inStock ? '<div class="absolute inset-0 bg-stone-900/60 backdrop-blur-[2px] flex items-center justify-center"><span class="bg-red-600 text-white font-bold text-xs uppercase px-3 py-1.5 rounded-full shadow-lg">Out of Stock</span></div>' : ""}
+                        </div>
+                        <div class="product-card-details p-4">
+                            <span class="text-xs font-semibold text-bakery-600 uppercase tracking-wider">${escapeHtml(product.category)}</span>
+                            <h3 class="font-bold text-stone-900 text-lg mt-0.5 leading-snug">${escapeHtml(product.name)}</h3>
+                            <p class="text-stone-500 text-xs mt-1 line-clamp-2">${escapeHtml(product.description)}</p>
+                            <div class="mt-2 flex items-baseline gap-1">
+                                <span class="text-xl font-extrabold text-stone-900">₦${Number(product.price).toLocaleString()}</span>
+                            </div>
+                            <span class="product-stock ${product.inStock ? "product-stock-available" : "product-stock-unavailable"}">
+                                <span class="product-stock-dot" aria-hidden="true"></span>
+                                ${product.inStock ? "Available" : "Out of stock"}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="product-card-actions p-4 pt-0 space-y-2">
+                        ${product.inStock
+                            ? `<div class="flex items-center gap-3">
+                                   <button onclick="addToCart(${product.id})" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-3 rounded-lg text-xs transition flex items-center justify-center gap-1 shadow-sm">🛒 Add</button>
+                               </div>
+                               <button onclick="quickOrder(${product.id})" class="w-full bg-bakery-800 hover:bg-bakery-900 text-amber-100 font-bold py-2 rounded-lg text-xs transition tracking-wide">Order Now</button>`
+                            : '<button disabled class="w-full bg-stone-200 text-stone-400 font-bold py-2.5 rounded-lg text-xs cursor-not-allowed">Currently Sold Out</button>'}
+                    </div>`;
+                productGrid.appendChild(card);
+            });
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]);
+        }
+
+        function addToCart(productId) {
+            const product = products.find(item => item.id === productId);
+            if (!product || !product.inStock) return;
+            const existing = cart.find(item => item.id === productId);
+            if (existing) existing.quantity += 1;
+            else cart.push({ id: product.id, branchId: product.branchId, branchName: product.branchName, name: product.name, size: product.size, price: Number(product.price), image: product.image, quantity: 1 });
+            saveCart();
+            updateCartUI();
+        }
+
+        function quickOrder(productId) {
+            addToCart(productId);
+            openCart();
+        }
+
+        function updateCartItemQty(productId, delta) {
+            const item = cart.find(item => item.id === productId);
+            if (!item) return;
+            item.quantity += delta;
+            if (item.quantity <= 0) cart = cart.filter(entry => entry.id !== productId);
+            saveCart();
+            updateCartUI();
+        }
+
+        function removeCartItem(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            saveCart();
+            updateCartUI();
+        }
+
+        function saveCart() {
+            try {
+                localStorage.setItem(cartStorageKey, JSON.stringify(cart));
+            } catch (error) {
+                console.warn("The cart could not be saved in this browser.", error);
+            }
+        }
+
+        function updateCartUI() {
+            const cartItems = document.getElementById("cart-items");
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            const serviceFee = cart.length ? paystackServiceFee : 0;
+            const paystackTotal = subtotal + serviceFee;
+            const formatNaira = amount =>
+                `₦${amount.toLocaleString("en-NG", { maximumFractionDigits: 2 })}`;
+            document.getElementById("cart-counter").textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById("cart-subtotal").textContent = formatNaira(subtotal);
+            document.getElementById("paystack-checkout-subtotal").textContent = formatNaira(subtotal);
+            document.getElementById("paystack-checkout-service-fee").textContent = formatNaira(serviceFee);
+            document.getElementById("paystack-checkout-total").textContent = formatNaira(paystackTotal);
+            const checkout = document.getElementById("checkout-btn");
+            const unavailableItems = cart.filter(item => {
+                const product = products.find(candidate => candidate.id === item.id);
+                return !product || !product.inStock;
+            });
+            const cartStockMessage = document.getElementById("cart-stock-message");
+            cartStockMessage.textContent = unavailableItems.length
+                ? "Your cart contains sold-out or unavailable items. Remove them before continuing."
+                : "";
+            cartStockMessage.classList.toggle("hidden", unavailableItems.length === 0);
+            let belowRetailerMinimum = false;
+            {% if current_order_type == "retailer" %}
+            const retailerMinimumMessage = document.getElementById("retailer-minimum-message");
+            const branchTotals = new Map();
+            cart.forEach(item => {
+                branchTotals.set(
+                    Number(item.branchId),
+                    (branchTotals.get(Number(item.branchId)) || 0) + item.price * item.quantity
+                );
+            });
+            const minimumMessages = [];
+            branchTotals.forEach((branchTotal, branchId) => {
+                const branch = branches.find(item => item.id === branchId);
+                if (branch && branchTotal < branch.minimumRetailerOrderAmount) {
+                    belowRetailerMinimum = true;
+                    minimumMessages.push(
+                        `${branch.name} requires at least ${formatNaira(branch.minimumRetailerOrderAmount)}; add ${formatNaira(branch.minimumRetailerOrderAmount - branchTotal)} more.`
+                    );
+                }
+            });
+            retailerMinimumMessage.textContent = minimumMessages.join(" ");
+            retailerMinimumMessage.classList.toggle("hidden", minimumMessages.length === 0);
+            {% endif %}
+            checkout.disabled =
+                cart.length === 0 ||
+                unavailableItems.length > 0 ||
+                belowRetailerMinimum;
+            if (!cart.length) {
+                cartItems.innerHTML = '<div class="h-full flex flex-col items-center justify-center text-center text-stone-400"><span class="text-4xl">🧺</span><p class="font-bold text-stone-700 mt-2">Your basket is empty</p></div>';
+                return;
+            }
+            cartItems.innerHTML = "";
+            cart.forEach(item => {
+                const row = document.createElement("div");
+                const product = products.find(candidate => candidate.id === item.id);
+                const available = Boolean(product && product.inStock);
+                row.className = "flex items-center gap-3 bg-stone-50 p-3 rounded-xl border border-stone-200";
+                row.innerHTML = `
+                    ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" class="w-14 h-14 object-cover rounded-lg" loading="lazy" decoding="async">` : '<div class="w-14 h-14 rounded-lg bg-amber-100 flex items-center justify-center">🥖</div>'}
+                    <div class="flex-grow">
+                        <h4 class="font-bold text-xs text-stone-900">${escapeHtml(item.name)}</h4>
+                        <span class="text-[10px] font-semibold text-bakery-600">${escapeHtml(item.branchName || "")}</span>
+                        <span class="text-[10px] text-stone-500">${escapeHtml(item.size)}</span>
+                        ${available ? `<div class="flex items-center gap-2 mt-2">
+                            <button onclick="updateCartItemQty(${item.id}, -1)" class="w-6 h-6 rounded bg-white border border-stone-300 text-stone-600 flex items-center justify-center font-bold text-xs hover:bg-stone-100">-</button>
+                            <span class="text-xs font-bold text-stone-800">${item.quantity}</span>
+                            <button onclick="updateCartItemQty(${item.id}, 1)" class="w-6 h-6 rounded bg-white border border-stone-300 text-stone-600 flex items-center justify-center font-bold text-xs hover:bg-stone-100">+</button>
+                        </div>` : '<span class="mt-2 inline-block text-[10px] font-bold uppercase text-red-700">Out of stock</span>'}
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-extrabold text-bakery-900">₦${(item.price * item.quantity).toLocaleString()}</p>
+                        <button onclick="removeCartItem(${item.id})" class="text-[11px] text-red-500 hover:text-red-700 font-medium mt-2">Remove</button>
+                    </div>`;
+                cartItems.appendChild(row);
+            });
+        }
+
+        function openCart() {
+            drawer.classList.remove("cart-closed");
+            drawer.classList.add("cart-open");
+            overlay.classList.remove("hidden");
+        }
+        function closeCart() {
+            drawer.classList.remove("cart-open");
+            drawer.classList.add("cart-closed");
+            overlay.classList.add("hidden");
+        }
+
+        document.getElementById("open-cart-btn").addEventListener("click", openCart);
+        document.getElementById("close-cart-btn").addEventListener("click", closeCart);
+        overlay.addEventListener("click", closeCart);
+        document.getElementById("cancel-name-btn").addEventListener("click", () => nameModal.classList.replace("flex", "hidden"));
+        document.getElementById("cancel-payment-method-btn").addEventListener("click", () => paymentMethodModal.classList.replace("flex", "hidden"));
+        document.getElementById("whatsapp-payment-btn").addEventListener("click", () => openCustomerForm("whatsapp"));
+        document.getElementById("paystack-payment-btn").addEventListener("click", () => openCustomerForm("paystack"));
+        document.getElementById("checkout-btn").addEventListener("click", () => {
+            if (!cart.length) return;
+            closeCart();
+            paymentMethodModal.classList.remove("hidden");
+            paymentMethodModal.classList.add("flex");
+        });
+
+        function openCustomerForm(method) {
+            selectedPaymentMethod = method;
+            paymentMethodModal.classList.replace("flex", "hidden");
+            const requiresEmail = method === "paystack";
+            document.getElementById("customer-email-field").classList.toggle("hidden", !requiresEmail);
+            document.getElementById("paystack-total-summary").classList.toggle("hidden", !requiresEmail);
+            document.getElementById("customer-email").required = requiresEmail;
+            {% if current_order_type == "retailer" %}
+            const pickupDate = document.getElementById("pickup-date");
+            const now = new Date();
+            pickupDate.min = [
+                now.getFullYear(),
+                String(now.getMonth() + 1).padStart(2, "0"),
+                String(now.getDate()).padStart(2, "0")
+            ].join("-");
+            {% endif %}
+            if (!renderOrderBranches()) return;
+            nameModal.classList.remove("hidden");
+            nameModal.classList.add("flex");
+            document.getElementById("customer-name").focus();
+        }
+
+        function renderOrderBranches() {
+            const container = document.getElementById("order-branches");
+            const error = document.getElementById("order-error");
+            container.innerHTML = "";
+            error.classList.add("hidden");
+            const branchIds = [...new Set(cart.map(item => Number(item.branchId)))];
+
+            for (const branchId of branchIds) {
+                const branch = branches.find(item => item.id === branchId);
+                if (!branch) {
+                    error.textContent = "A branch in your cart is no longer available. Remove its items and try again.";
+                    error.classList.remove("hidden");
+                    return false;
+                }
+
+                const branchLabel = document.createElement("p");
+                branchLabel.className = "whitespace-normal rounded-lg bg-stone-50 px-3 py-3 text-sm font-bold text-stone-700";
+                branchLabel.textContent = `Pickup at ${branch.name}: ${branch.address} · Hours: ${branch.openingHours}`;
+                container.appendChild(branchLabel);
+            }
+            return true;
+        }
+
+        function showOrderConfirmation(orders) {
+            const links = document.getElementById("order-confirmation-links");
+            links.innerHTML = "";
+            orders.forEach(order => {
+                const item = document.createElement("div");
+                item.className = "rounded-xl border border-stone-200 bg-stone-50 p-3";
+                const title = document.createElement("p");
+                title.className = "font-bold text-stone-900";
+                title.textContent = `${order.branch_name} — Order #${order.order_id}`;
+                const link = document.createElement("a");
+                link.className = "mt-2 inline-flex max-w-full whitespace-normal rounded-lg bg-bakery-800 px-3 py-2 text-sm font-bold text-amber-100";
+                link.href = order.whatsapp_url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = `Send to ${order.branch_name} on WhatsApp`;
+                item.append(title, link);
+                links.appendChild(item);
+            });
+            document.getElementById("order-confirmation").classList.remove("hidden");
+            document.getElementById("order-confirmation").classList.add("flex");
+        }
+
+        document.getElementById("close-order-confirmation").addEventListener("click", () => {
+            document.getElementById("order-confirmation").classList.replace("flex", "hidden");
+        });
+
+        document.getElementById("customer-form").addEventListener("submit", async event => {
+            event.preventDefault();
+            const submitButton = event.currentTarget.querySelector("button[type=submit]");
+            const originalButtonText = submitButton.textContent;
+            const name = document.getElementById("customer-name").value.trim();
+            const phone = document.getElementById("customer-phone").value.trim();
+            const email = document.getElementById("customer-email").value.trim();
+            if (!name || !phone || (selectedPaymentMethod === "paystack" && !email)) return;
+            submitButton.disabled = true;
+            submitButton.textContent = "Please wait...";
+            const error = document.getElementById("order-error");
+            error.classList.add("hidden");
+            const csrf = document.querySelector("[name=csrfmiddlewaretoken]").value;
+            try {
+                const endpoint = selectedPaymentMethod === "paystack"
+                    ? "{% url 'initialize_paystack_payment' %}"
+                    : "{% url 'create_order' %}";
+                const response = await fetch(endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+                    body: JSON.stringify({
+                        customer_name: name,
+                        customer_phone: phone,
+                        customer_email: selectedPaymentMethod === "paystack" ? email : "",
+                        {% if current_order_type == "retailer" %}
+                        pickup_date: document.getElementById("pickup-date").value,
+                        pickup_time: document.getElementById("pickup-time").value,
+                        {% endif %}
+                        items: cart
+                    })
+                });
+                const data = await response.json().catch(() => ({
+                    error: "The service is temporarily unavailable. Please try again."
+                }));
+                if (!response.ok) {
+                    throw new Error(data.error || "Could not place the order.");
+                }
+                if (selectedPaymentMethod === "paystack") {
+                    window.location.assign(data.authorization_url);
+                    return;
+                }
+                try {
+                    localStorage.removeItem(cartStorageKey);
+                } catch (storageError) {
+                    console.warn("The completed cart could not be cleared from this browser.", storageError);
+                }
+                cart = [];
+                updateCartUI();
+                closeCart();
+                nameModal.classList.replace("flex", "hidden");
+                showOrderConfirmation(data.orders);
+            } catch (requestError) {
+                error.textContent = requestError instanceof Error
+                    ? requestError.message
+                    : "Could not place the order. Please try again.";
+                error.classList.remove("hidden");
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = originalButtonText;
+            }
+        });
+
+        renderCategoryTabs();
+        filterCategory("All");
+        updateCartUI();
+    </script>
+</body>
+</html>

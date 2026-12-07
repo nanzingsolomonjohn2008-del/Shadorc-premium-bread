@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: shardoc-bread
+    runtime: python
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input --upload-unhashed-files && python manage.py migrate
+    startCommand: gunicorn shadorc.wsgi:application
+    healthCheckPath: /
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shadorc Premium Bread | Jos, Plateau State</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-bakery-warm text-stone-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Top Announcement Bar -->
+    <div class="bg-bakery-900 text-amber-200 text-xs py-2 px-4 text-center font-medium">
+        🍞 Freshly baked batches ready daily across all 3 Jos locations! Fast local dispatch available.
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2">
+                <span class="text-3xl">🥖</span>
+                <div>
+                    <span class="text-2xl font-extrabold font-serif tracking-tight text-bakery-900 block leading-none">SHADORC</span>
+                    <span class="text-[10px] tracking-widest uppercase font-semibold text-bakery-600">Bakery & Pastries</span>
+                </div>
+            </a>
+
+            <!-- Navigation Links & Cart Trigger -->
+            <div class="flex items-center gap-4">
+                <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-stone-600">
+                    <a href="#choose-branch" class="hover:text-bakery-600 transition">Our Bakery</a>
+                    <a href="#branches" class="hover:text-bakery-600 transition">Jos Branches</a>
+                </nav>
+
+                <button id="open-cart-btn" class="relative bg-amber-500 hover:bg-amber-600 text-white font-bold p-3 sm:px-4 sm:py-2.5 rounded-full flex items-center gap-2 shadow-md transition transform active:scale-95" aria-label="View Shopping Cart">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                    </svg>
+                    <span class="hidden sm:inline text-sm">Cart</span>
+                    <span id="cart-counter" class="bg-bakery-900 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <!-- 1. Hero Section -->
+        <section class="relative bg-gradient-to-b from-amber-100/60 via-amber-50/40 to-bakery-warm pt-12 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 bg-amber-200/60 text-bakery-800 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide uppercase">
+                        <span>✨</span> Fresh Out Of The Oven in Jos
+                    </div>
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-extrabold text-bakery-900 leading-tight">
+                        Soft, Golden & Irresistibly Fresh Loaves.
+                    </h1>
+                    <p class="text-stone-600 text-base sm:text-lg max-w-xl mx-auto lg:mx-0">
+                        Baked with whole ingredients for families and businesses across 
+                        <strong class="text-bakery-900">Tudun Wada, Rayfield Annex,</strong> and <strong class="text-bakery-900">Angwan Rukuba</strong>.
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#choose-branch" class="w-full sm:w-auto bg-bakery-800 hover:bg-bakery-900 text-amber-100 font-bold px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 text-base">
+                            Shop Store
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                        </a>
+                        <a href="#branches" class="w-full sm:w-auto bg-white hover:bg-stone-50 border border-stone-300 text-stone-700 font-semibold px-6 py-4 rounded-xl text-center transition">
+                            View Branches
+                        </a>
+                    </div>
+
+                    <!-- Trust badging -->
+                    <div class="pt-4 grid grid-cols-3 gap-2 border-t border-stone-200/80 text-stone-600 text-xs sm:text-sm">
+                        <div class="flex items-center gap-1.5 justify-center lg:justify-start">
+                            <span class="text-amber-600">✔</span> 100% Bromate-Free
+                        </div>
+                        <div class="flex items-center gap-1.5 justify-center lg:justify-start">
+                            <span class="text-amber-600">✔</span> Melt-in-Mouth Butter
+                        </div>
+                        <div class="flex items-center gap-1.5 justify-center lg:justify-start">
+                            <span class="text-amber-600">✔</span> Same-Day Delivery
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 relative">
+                    <div class="relative mx-auto max-w-sm rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-amber-50">
+                        <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" 
+                             alt="Freshly baked artisan bread" 
+                             class="w-full h-96 object-cover object-center transform hover:scale-105 transition duration-500">
+                        <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm p-4 rounded-2xl shadow-lg border border-stone-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-bakery-600 uppercase">Customer Favorite</p>
+                                <p class="text-sm font-bold text-stone-900">Buttered Family Loaf</p>
+                            </div>
+                            <span class="bg-amber-100 text-bakery-900 font-extrabold text-sm px-3 py-1.5 rounded-lg">₦1,500</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Branch Selection -->
+        <section id="choose-branch" class="branch-selection">
+            <div class="branch-selection-inner">
+                <div class="branch-selection-heading">
+                    <span class="text-bakery-600 font-bold uppercase text-xs tracking-widest">Made fresh near you</span>
+                    <h2 class="font-serif text-3xl font-extrabold text-bakery-900 mt-1">Choose Your Order Branch</h2>
+                    <p class="text-stone-600 text-sm mt-1">Select the Jos branch you want to order from.</p>
+                </div>
+
+                <div class="branch-choice-grid">
+                    <button type="button" class="branch-choice" onclick="selectOrderBranch('Tudun Wada Central', this)" aria-pressed="false">
+                        <span class="branch-choice-number">01</span>
+                        <span class="branch-choice-copy">
+                            <span class="branch-choice-name">Tudun Wada Central</span>
+                            <span class="branch-choice-address">Near Old Airport Road / Main Junction, Tudun Wada, Jos.</span>
+                            <span class="branch-choice-hours">Open daily, 6:30am - 8:30pm</span>
+                        </span>
+                        <span class="branch-choice-check" aria-hidden="true">✓</span>
+                    </button>
+
+                    <button type="button" class="branch-choice" onclick="selectOrderBranch('Rayfield Annex', this)" aria-pressed="false">
+                        <span class="branch-choice-number">02</span>
+                        <span class="branch-choice-copy">
+                            <span class="branch-choice-name">Rayfield Annex</span>
+                            <span class="branch-choice-address">Opposite Golf Club Entrance Road, Rayfield, Jos.</span>
+                            <span class="branch-choice-hours">Open daily, 7:00am - 9:00pm</span>
+                        </span>
+                        <span class="branch-choice-check" aria-hidden="true">✓</span>
+                    </button>
+
+                    <button type="button" class="branch-choice" onclick="selectOrderBranch('Angwan Rukuba', this)" aria-pressed="false">
+                        <span class="branch-choice-number">03</span>
+                        <span class="branch-choice-copy">
+                            <span class="branch-choice-name">Angwan Rukuba</span>
+                            <span class="branch-choice-address">University Road Junction, Angwan Rukuba, Jos.</span>
+                            <span class="branch-choice-hours">Open daily, 6:30am - 8:00pm</span>
+                        </span>
+                        <span class="branch-choice-check" aria-hidden="true">✓</span>
+                    </button>
+                </div>
+
+                <div class="branch-selection-footer">
+                    <p id="selected-branch-message" class="branch-selection-message" aria-live="polite">Choose a branch to set the location for your order.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Store Section -->
+        <section id="store" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span id="store-branch-label" class="store-branch-label" hidden></span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-bakery-900">Our Bakery Shelves</h2>
+                <p id="store-branch-description" class="text-stone-500 text-sm sm:text-base mt-2">Pick your favorite loaf or pastry, customize your quantities, and order seamlessly.</p>
+            </div>
+
+            <!-- Category Filter Tabs -->
+            <div class="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto pb-4 no-scrollbar mb-10">
+                <button onclick="filterCategory('All')" class="category-btn active px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap bg-bakery-900 text-white transition shadow-sm">All Items</button>
+                <button onclick="filterCategory('Sliced Bread')" class="category-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-stone-600 hover:bg-stone-100 border border-stone-200 transition">Sliced Bread</button>
+                <button onclick="filterCategory('Buttered Bread')" class="category-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-stone-600 hover:bg-stone-100 border border-stone-200 transition">Buttered Bread</button>
+                <button onclick="filterCategory('Sugar-Free')" class="category-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-stone-600 hover:bg-stone-100 border border-stone-200 transition">Sugar-Free</button>
+                <button onclick="filterCategory('Pastries & Yoghurt')" class="category-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-stone-600 hover:bg-stone-100 border border-stone-200 transition">Pastries & Yoghurt</button>
+            </div>
+
+            <!-- Product Grid -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Injected via JavaScript -->
+            </div>
+
+            <div class="branch-cta-wrap">
+                <a href="#choose-branch" class="branch-cta">Change branch</a>
+            </div>
+        </section>
+
+        <!-- Jos Branches Quick View -->
+        <section id="branches" class="bg-amber-100/50 border-y border-amber-200/60 py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-xl mx-auto mb-10">
+                    <span class="text-bakery-600 font-bold uppercase text-xs tracking-widest">Always Near You</span>
+                    <h2 class="font-serif text-3xl font-extrabold text-bakery-900 mt-1">Our Branches in Jos</h2>
+                    <p class="text-stone-600 text-sm mt-1">Walk in for warm, oven-fresh loaves or order online for direct delivery to your home or office.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-bakery-900 flex items-center justify-center font-bold mb-4">01</div>
+                            <h3 class="text-lg font-bold text-stone-900">Tudun Wada Central</h3>
+                            <p class="text-stone-500 text-sm mt-1">Near Old Airport Road / Main Junction, Tudun Wada, Jos, Plateau State.</p>
+                        </div>
+                        <p class="mt-4 text-xs font-semibold text-emerald-600 flex items-center gap-1">● Fresh Ovens Operating Daily (6:30am - 8:30pm)</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-bakery-900 flex items-center justify-center font-bold mb-4">02</div>
+                            <h3 class="text-lg font-bold text-stone-900">Rayfield Annex</h3>
+                            <p class="text-stone-500 text-sm mt-1">Opposite Golf Club Entrance Road, Rayfield, Jos, Plateau State.</p>
+                        </div>
+                        <p class="mt-4 text-xs font-semibold text-emerald-600 flex items-center gap-1">● Fresh Ovens Operating Daily (7:00am - 9:00pm)</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-bakery-900 flex items-center justify-center font-bold mb-4">03</div>
+                            <h3 class="text-lg font-bold text-stone-900">Angwan Rukuba</h3>
+                            <p class="text-stone-500 text-sm mt-1">University Road Junction, Angwan Rukuba, Jos, Plateau State.</p>
+                        </div>
+                        <p class="mt-4 text-xs font-semibold text-emerald-600 flex items-center gap-1">● Fresh Ovens Operating Daily (6:30am - 8:00pm)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 3. Slide-Out Shopping Cart Drawer -->
+    <div id="cart-drawer-overlay" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 hidden transition-opacity"></div>
+    <div id="cart-drawer" class="cart-drawer fixed top-0 right-0 h-full bg-white z-50 shadow-2xl flex flex-col cart-closed transition-transform duration-300 ease-in-out">
+        
+        <!-- Cart Header -->
+        <div class="p-5 border-b border-stone-200 flex items-center justify-between bg-stone-50">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">🛍️</span>
+                <h3 class="font-bold text-stone-900 text-lg">Your Fresh Cart</h3>
+            </div>
+            <button id="close-cart-btn" class="p-2 text-stone-400 hover:text-stone-700 rounded-lg" aria-label="Close cart">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Cart Items List -->
+        <div id="cart-items" class="flex-grow overflow-y-auto p-5 space-y-4">
+            <!-- Dynamic Cart Items -->
+        </div>
+
+        <!-- Cart Footer -->
+        <div class="p-5 border-t border-stone-200 bg-stone-50 space-y-4">
+            <div class="flex items-center justify-between text-base font-medium text-stone-600">
+                <span>Subtotal:</span>
+                <span id="cart-subtotal" class="font-extrabold text-bakery-900 text-xl">₦0.00</span>
+            </div>
+            <p class="text-xs text-stone-400">Taxes included. Delivery fees calculated at dispatch.</p>
+            
+            <button id="checkout-btn" onclick="proceedToOrder()" class="w-full bg-bakery-800 hover:bg-bakery-900 text-amber-100 font-bold py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2 disabled:bg-stone-300 disabled:cursor-not-allowed">
+                <span>Proceed to Order</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- 4. Professional Footer -->
+    <footer class="bg-bakery-900 text-stone-300 pt-16 pb-8 border-t border-bakery-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-stone-800">
+                <div class="space-y-4 md:col-span-1">
+                    <span class="text-2xl font-serif font-extrabold text-amber-100 tracking-tight">SHADORC</span>
+                    <p class="text-stone-400 text-sm">
+                        Crafting golden, nutritious, soft breads and rich pastries daily in Jos, Plateau State.
+                    </p>
+                    <p class="text-xs text-amber-200/80 font-mono">RC: Plate-092842</p>
+                </div>
+
+                <div class="space-y-2 md:col-span-2">
+                    <h4 class="text-amber-100 font-bold text-sm tracking-wide uppercase">Jos Bakery Hubs</h4>
+                    <ul class="text-stone-400 text-sm space-y-2">
+                        <li>📍 <strong>Tudun Wada:</strong> Plot 14, Main Arterial Road, Jos</li>
+                        <li>📍 <strong>Rayfield Annex:</strong> Suit 4, Golf View Plaza, Rayfield, Jos</li>
+                        <li>📍 <strong>Angwan Rukuba:</strong> 22 University Commercial Strip, Jos</li>
+                    </ul>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="text-amber-100 font-bold text-sm tracking-wide uppercase">Customer Care</h4>
+                    <p class="text-stone-400 text-sm">Need bulk supply or event catering?</p>
+                    <p class="text-amber-400 font-bold text-sm">📞 +234 (0) 803 000 0000</p>
+                    <p class="text-stone-400 text-xs">orders@shadorcbread.com</p>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-400 gap-4">
+                <p>&copy; 2026 Shadorc Premium Bread Bakery Ltd. All Rights Reserved.</p>
+                <p class="flex items-center gap-1">
+                    Developed with ❤️ by 
+                    <a href="#" class="font-bold text-amber-400 hover:text-amber-300 transition underline underline-offset-4">
+                        Your Name/Brand
+                    </a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Vanilla JavaScript for Store & Cart Logic -->
+    <script>
+        // Sample Products (Matches Django model fields exactly)
+        const products = [
+            {
+                id: 1,
+                name: "Shadorc Butter Special",
+                size: "Family Loaf",
+                category: "Buttered Bread",
+                price: 1500,
+                description: "Infused with double cream butter. Soft, sweet, and melts immediately.",
+                image: "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=600&q=80",
+                in_stock: true
+            },
+            {
+                id: 2,
+                name: "Classic Sandwich Bread",
+                size: "Family Loaf",
+                category: "Sliced Bread",
+                price: 1400,
+                description: "Cleanly pre-sliced symmetrical slices, perfect for toasting and school snacks.",
+                image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80",
+                in_stock: true
+            },
+            {
+                id: 3,
+                name: "Whole Wheat Lite",
+                size: "Medium",
+                category: "Sugar-Free",
+                price: 1800,
+                description: "Zero refined sugar, high bran fiber, ideal for fitness and dietary discipline.",
+                image: "https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=600&q=80",
+                in_stock: true
+            },
+            {
+                id: 4,
+                name: "Golden Mini Loaf",
+                size: "Mini",
+                category: "Buttered Bread",
+                price: 700,
+                description: "Individual bite-sized sweet loaf for quick morning tea or on-the-go snacks.",
+                image: "https://images.unsplash.com/photo-1598373182133-52452f7691ef?auto=format&fit=crop&w=600&q=80",
+                in_stock: true
+            },
+            {
+                id: 5,
+                name: "Rich Meat Pie & Cream Yoghurt",
+                size: "Standard",
+                category: "Pastries & Yoghurt",
+                price: 2200,
+                description: "Minced beef filling wrapped in flaky pastry crust plus a cup of chilled unsweetened yoghurt.",
+                image: "https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=600&q=80",
+                in_stock: true
+            },
+            {
+                id: 6,
+                name: "Golden Crust Croissant",
+                size: "Medium",
+                category: "Pastries & Yoghurt",
+                price: 1200,
+                description: "Flaky French-style crescent pastry baked fresh daily with pure cow butter.",
+                image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80",
+                in_stock: false // Sold out demo
+            }
+        ];
+
+        let cart = JSON.parse(localStorage.getItem('shadorc_cart')) || [];
+        let currentFilter = 'All';
+        let selectedBranchName = null;
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            updateCartUI();
+            setupCartDrawerEvents();
+        });
+
+        function selectOrderBranch(branchName, selectedButton) {
+            selectedBranchName = branchName;
+            document.querySelectorAll('.branch-choice').forEach(button => {
+                const isSelected = button === selectedButton;
+                button.setAttribute('aria-pressed', String(isSelected));
+            });
+
+            document.getElementById('selected-branch-message').textContent = `${branchName} selected. Its products are shown below.`;
+
+            const branchLabel = document.getElementById('store-branch-label');
+            branchLabel.textContent = `${branchName} Branch`;
+            branchLabel.hidden = false;
+            document.getElementById('store-branch-description').textContent =
+                `Browse the products available at ${branchName}. Select items to add them to your cart.`;
+
+            filterCategory('All');
+            const store = document.getElementById('store');
+            store.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Filter Handlers
+        function filterCategory(category) {
+            currentFilter = category;
+            
+            // Update Tab UI
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                if (btn.innerText.trim().toLowerCase() === category.toLowerCase() || (category === 'All' && btn.innerText.includes('All'))) {
+                    btn.classList.add('bg-bakery-900', 'text-white');
+                    btn.classList.remove('bg-white', 'text-stone-600');
+                } else {
+                    btn.classList.remove('bg-bakery-900', 'text-white');
+                    btn.classList.add('bg-white', 'text-stone-600');
+                }
+            });
+
+            renderProducts();
+        }
+
+        // Render Product Cards
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+
+            const branchProducts = products;
+            const filtered = currentFilter === 'All'
+                ? branchProducts
+                : branchProducts.filter(p => p.category === currentFilter);
+
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl border ${p.in_stock ? 'border-stone-200 shadow-sm hover:shadow-md' : 'border-red-100 bg-stone-50 opacity-90'} overflow-hidden flex flex-col justify-between transition duration-200`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="relative h-48 w-full overflow-hidden bg-stone-100">
+                            <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105">
+                            <div class="absolute top-3 left-3 flex flex-wrap gap-1">
+                                <span class="bg-bakery-900/90 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                                    ${p.size}
+                                </span>
+                            </div>
+                            ${!p.in_stock ? `
+                                <div class="absolute inset-0 bg-stone-900/60 backdrop-blur-[2px] flex items-center justify-center">
+                                    <span class="bg-red-600 text-white font-bold text-xs uppercase px-3 py-1.5 rounded-full shadow-lg">Out of Stock</span>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="p-5">
+                            <span class="text-xs font-semibold text-bakery-600 uppercase tracking-wider">${p.category}</span>
+                            <h3 class="font-bold text-stone-900 text-lg mt-0.5 leading-snug">${p.name}</h3>
+                            <p class="text-stone-500 text-xs mt-1.5 line-clamp-2">${p.description}</p>
+                            <div class="mt-4 flex items-baseline gap-1">
+                                <span class="text-xl font-extrabold text-stone-900">₦${p.price.toLocaleString()}</span>
+                            </div>
+                            <span class="product-stock ${p.in_stock ? 'product-stock-available' : 'product-stock-unavailable'}">
+                                <span class="product-stock-dot" aria-hidden="true"></span>
+                                ${p.in_stock ? 'Available' : 'Out of stock'}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-5 pt-0 space-y-3">
+                        ${p.in_stock ? `
+                            <div class="flex items-center gap-3">
+                                <button onclick="addToCart(${p.id})" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-3 rounded-lg text-xs transition flex items-center justify-center gap-1 shadow-sm">
+                                    🛒 Add
+                                </button>
+                            </div>
+                            <button onclick="quickOrder(${p.id})" class="w-full bg-bakery-800 hover:bg-bakery-900 text-amber-100 font-bold py-2 rounded-lg text-xs transition tracking-wide">
+                                Order Now
+                            </button>
+                        ` : `
+                            <button disabled class="w-full bg-stone-200 text-stone-400 font-bold py-2.5 rounded-lg text-xs cursor-not-allowed">
+                                Currently Sold Out
+                            </button>
+                        `}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Cart Actions
+        function addToCart(productId, customQty = 1) {
+            const product = products.find(p => p.id === productId);
+            if (!product || !product.in_stock) return;
+
+            const quantity = customQty;
+
+            const existingIndex = cart.findIndex(item => item.id === productId);
+
+            if (existingIndex > -1) {
+                cart[existingIndex].quantity += quantity;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    size: product.size,
+                    price: product.price,
+                    image: product.image,
+                    quantity: quantity
+                });
+            }
+
+            saveCart();
+            updateCartUI();
+        }
+
+        function quickOrder(productId) {
+            addToCart(productId, 1);
+            openCartDrawer();
+        }
+
+        function updateCartItemQty(productId, delta) {
+            const item = cart.find(i => i.id === productId);
+            if (!item) return;
+
+            item.quantity += delta;
+            if (item.quantity <= 0) {
+                cart = cart.filter(i => i.id !== productId);
+            }
+            saveCart();
+            updateCartUI();
+        }
+
+        function removeCartItem(productId) {
+            cart = cart.filter(i => i.id !== productId);
+            saveCart();
+            updateCartUI();
+        }
+
+        function saveCart() {
+            localStorage.setItem('shadorc_cart', JSON.stringify(cart));
+        }
+
+        // Sync Cart to UI
+        function updateCartUI() {
+            const counter = document.getElementById('cart-counter');
+            const cartList = document.getElementById('cart-items');
+            const subtotalEl = document.getElementById('cart-subtotal');
+            const checkoutBtn = document.getElementById('checkout-btn');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            counter.innerText = totalItems;
+            subtotalEl.innerText = `₦${totalAmount.toLocaleString()}`;
+
+            if (cart.length === 0) {
+                cartList.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center p-6 text-stone-400">
+                        <span class="text-5xl mb-3">🧺</span>
+                        <p class="font-bold text-stone-700">Your basket is empty</p>
+                        <p class="text-xs mt-1">Select freshly baked loaves from our store to get started.</p>
+                    </div>
+                `;
+                checkoutBtn.disabled = true;
+                return;
+            }
+
+            checkoutBtn.disabled = false;
+            cartList.innerHTML = '';
+            cart.forEach(item => {
+                const itemEl = document.createElement('div');
+                itemEl.className = 'flex items-center gap-3 bg-stone-50 p-3 rounded-xl border border-stone-200';
+                itemEl.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" class="w-14 h-14 object-cover rounded-lg">
+                    <div class="flex-grow">
+                        <h4 class="font-bold text-xs text-stone-900">${item.name}</h4>
+                        <span class="text-[10px] text-stone-500 font-medium">${item.size} • ₦${item.price.toLocaleString()}</span>
+                        <div class="flex items-center gap-2 mt-2">
+                            <button onclick="updateCartItemQty(${item.id}, -1)" class="w-6 h-6 rounded bg-white border border-stone-300 text-stone-600 flex items-center justify-center font-bold text-xs hover:bg-stone-100">-</button>
+                            <span class="text-xs font-bold text-stone-800">${item.quantity}</span>
+                            <button onclick="updateCartItemQty(${item.id}, 1)" class="w-6 h-6 rounded bg-white border border-stone-300 text-stone-600 flex items-center justify-center font-bold text-xs hover:bg-stone-100">+</button>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-extrabold text-bakery-900">₦${(item.price * item.quantity).toLocaleString()}</p>
+                        <button onclick="removeCartItem(${item.id})" class="text-[11px] text-red-500 hover:text-red-700 font-medium mt-2">Remove</button>
+                    </div>
+                `;
+                cartList.appendChild(itemEl);
+            });
+        }
+
+        // Cart Drawer Open/Close Logic
+        const drawer = document.getElementById('cart-drawer');
+        const overlay = document.getElementById('cart-drawer-overlay');
+
+        function openCartDrawer() {
+            drawer.classList.remove('cart-closed');
+            drawer.classList.add('cart-open');
+            overlay.classList.remove('hidden');
+        }
+
+        function closeCartDrawer() {
+            drawer.classList.remove('cart-open');
+            drawer.classList.add('cart-closed');
+            overlay.classList.add('hidden');
+        }
+
+        function setupCartDrawerEvents() {
+            document.getElementById('open-cart-btn').addEventListener('click', openCartDrawer);
+            document.getElementById('close-cart-btn').addEventListener('click', closeCartDrawer);
+            overlay.addEventListener('click', closeCartDrawer);
+        }
+
+        // Order Trigger
+        function proceedToOrder() {
+            if (cart.length === 0) return;
+            const summary = cart.map(i => `${i.quantity}x ${i.name} (${i.size})`).join(', ');
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // This hook seamlessly feeds into your Django Order POST endpoint or a checkout modal
+            alert(`Ready to checkout!\n\nOrder Items:\n${summary}\n\nTotal: ₦${total.toLocaleString()}\n\nConnecting to Shadorc checkout gateway...`);
+        }
+    </script>
+</body>
+</html>

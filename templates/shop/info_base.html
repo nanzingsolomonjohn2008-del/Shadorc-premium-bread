@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block page_title %}Shadorc Bakery{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'styles.css' %}?v=7">
+</head>
+<body class="bg-bakery-warm text-stone-800 font-sans antialiased min-h-screen flex flex-col">
+    <header class="bg-white border-b border-stone-200 shadow-sm">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+            <a href="{% url 'home' %}" class="flex items-center gap-2">
+                <span class="text-3xl" aria-hidden="true">🥖</span>
+                <span>
+                    <span class="block font-serif text-2xl font-extrabold leading-none text-bakery-900">SHADORC</span>
+                    <span class="text-[10px] font-semibold uppercase tracking-widest text-bakery-600">Bakery & Pastries</span>
+                </span>
+            </a>
+            <nav class="flex flex-wrap items-center gap-4 text-sm font-semibold text-stone-600" aria-label="Main navigation">
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'about' %}">About</a>
+                <a href="{% url 'services' %}">Our Services</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        {% block page_content %}{% endblock %}
+    </main>
+
+    <footer class="bg-bakery-900 px-4 py-6 text-center text-sm text-stone-300">
+        <p>&copy; 2026 Shadorc Premium Bread Bakery Ltd. All Rights Reserved.</p>
+    </footer>
+</body>
+</html>

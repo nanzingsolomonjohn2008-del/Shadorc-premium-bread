@@ -1,0 +1,91 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .content-admin { max-width: 1100px; }
+    .content-admin-card { margin: 1.25rem 0; padding: 1.25rem; border: 1px solid var(--hairline-color); border-radius: 8px; background: var(--body-bg); }
+    .content-admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+    .content-admin label { display: block; margin: .8rem 0 .3rem; font-weight: 600; }
+    .content-admin input, .content-admin textarea { box-sizing: border-box; width: 100%; max-width: 100%; padding: .6rem; }
+    .content-admin textarea { min-height: 120px; }
+    .content-admin-status { min-height: 1.5rem; }
+    .service-admin-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+    .service-admin-item { padding: 1rem; border: 1px solid var(--hairline-color); border-radius: 8px; }
+    .service-admin-actions { display: flex; gap: .5rem; margin-top: 1rem; }
+    .service-admin-actions button { cursor: pointer; }
+    .service-admin-dialog { width: min(94vw, 560px); border: 0; border-radius: 8px; padding: 1.25rem; }
+    .service-admin-dialog::backdrop { background: rgb(0 0 0 / 45%); }
+    @media (max-width: 600px) {
+        .content-admin-card { padding: .9rem; }
+        .service-admin-actions button { flex: 1; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="site-content-admin"
+     class="content-admin"
+     data-about-url="{{ site_content_url }}"
+     data-services-url="{{ services_url }}"
+     data-about-read-url="{{ about_read_url }}"
+     data-services-read-url="{{ services_read_url }}">
+    <form hidden>{% csrf_token %}</form>
+    <p id="site-content-status" class="content-admin-status" role="status" aria-live="polite">Loading About content…</p>
+
+    <section class="content-admin-card">
+        <h2>About section</h2>
+        <form id="about-content-form">
+            <label for="about-title">Title</label>
+            <input id="about-title" name="title" maxlength="120" required>
+            <label for="about-subtitle">Subtitle</label>
+            <input id="about-subtitle" name="subtitle" maxlength="200">
+            <label for="about-description">Description</label>
+            <textarea id="about-description" name="description"></textarea>
+            <label for="about-image-url">Image URL</label>
+            <input id="about-image-url" name="image_url" type="url" maxlength="500">
+            <div class="submit-row">
+                <button type="submit" class="default">Save About section</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="content-admin-card">
+        <div class="content-admin-grid">
+            <div>
+                <h2>Our Services</h2>
+                <p>Add, update, reorder, or remove the cards shown on the standalone Services page.</p>
+            </div>
+            <div>
+                <button id="add-service-button" type="button" class="addlink">Add service</button>
+            </div>
+        </div>
+        <p id="services-status" class="content-admin-status" role="status" aria-live="polite"></p>
+        <div id="services-list" class="service-admin-list" aria-live="polite">
+            <p>Loading services…</p>
+        </div>
+    </section>
+
+    <dialog id="service-dialog" class="service-admin-dialog">
+        <form id="service-form">
+            <h2 id="service-dialog-title">Add service</h2>
+            <input id="service-id" type="hidden">
+            <label for="service-title">Title</label>
+            <input id="service-title" name="title" maxlength="120" required>
+            <label for="service-description">Description</label>
+            <textarea id="service-description" name="description" required></textarea>
+            <label for="service-icon">Icon or image URL</label>
+            <input id="service-icon" name="icon_or_image" maxlength="500">
+            <p class="help">Use an emoji, an HTTPS image URL, or a site-relative /media/ URL.</p>
+            <label for="service-order">Display order</label>
+            <input id="service-order" name="display_order" type="number" min="0" step="1" value="0" required>
+            <div class="submit-row">
+                <button type="button" id="cancel-service-button">Cancel</button>
+                <button type="submit" class="default">Save service</button>
+            </div>
+        </form>
+    </dialog>
+</div>
+<script src="{% static 'shop/admin_site_content.js' %}" defer></script>
+{% endblock %}

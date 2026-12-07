@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Branch payment receipt email | Shardoc Bread</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <style>
+        main { width: min(100%, 34rem); margin: 3rem auto; }
+        .field-errors { color: #b91c1c; margin-top: .5rem; }
+    </style>
+</head>
+<body class="min-h-screen bg-bakery-warm p-4 text-stone-800">
+    <main class="rounded-2xl bg-white p-6 shadow-xl">
+        <h1 class="font-serif text-2xl font-bold text-bakery-900">Payment receipt email</h1>
+        <p class="mt-2 text-sm text-stone-600">{{ branch.display_name }}</p>
+        <p class="mt-2 text-sm text-stone-600">
+            Paystack payment receipts and paid-order details for this branch will be sent here.
+        </p>
+        {% if saved %}
+        <p class="mt-4 text-sm text-emerald-600" role="status">Email address saved.</p>
+        {% endif %}
+        <form method="post" class="mt-4">
+            {% csrf_token %}
+            <label for="{{ form.email.id_for_label }}" class="font-semibold">
+                {{ form.email.label }}
+            </label>
+            {{ form.email }}
+            {% if form.email.help_text %}
+            <p class="mt-2 text-xs text-stone-500">{{ form.email.help_text }}</p>
+            {% endif %}
+            {% if form.email.errors %}
+            <ul class="field-errors" role="alert">
+                {% for error in form.email.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+            <button type="submit" class="mt-4 w-full rounded-lg bg-bakery-800 py-3 font-bold text-amber-100">
+                Save email
+            </button>
+        </form>
+        <p class="mt-4 text-sm"><a href="{% url 'branch_scanner' %}">Back to scanner</a></p>
+    </main>
+</body>
+</html>
