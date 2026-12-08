@@ -78,7 +78,7 @@ class PaystackPayloadTests(TestCase):
     @patch("shop.paystack._request")
     def test_transaction_charge_is_sent_to_paystack_when_fee_is_nonzero(self, request):
         request.return_value = {
-            "reference": "shardoc-reference",
+            "reference": "shadorc-reference",
             "authorization_url": "https://checkout.paystack.com/example",
         }
 
@@ -86,7 +86,7 @@ class PaystackPayloadTests(TestCase):
             "sk_test",
             "customer@example.com",
             105000,
-            "shardoc-reference",
+            "shadorc-reference",
             "https://example.com/callback/",
             {},
             split_code="SPL_example",
@@ -101,7 +101,7 @@ class PaystackPayloadTests(TestCase):
     @patch("shop.paystack._request")
     def test_zero_service_fee_omits_transaction_charge(self, request):
         request.return_value = {
-            "reference": "shardoc-reference",
+            "reference": "shadorc-reference",
             "authorization_url": "https://checkout.paystack.com/example",
         }
 
@@ -109,7 +109,7 @@ class PaystackPayloadTests(TestCase):
             "sk_test",
             "customer@example.com",
             100000,
-            "shardoc-reference",
+            "shadorc-reference",
             "https://example.com/callback/",
             {},
             split_code="SPL_example",
@@ -123,7 +123,7 @@ class PaystackPayloadTests(TestCase):
         order = SimpleNamespace(
             branch=SimpleNamespace(paystack_subaccount_code="ACCT_branch"),
             total_amount=Decimal("1000.00"),
-            payment_reference="shardoc-reference",
+            payment_reference="shadorc-reference",
         )
 
         build_branch_split("sk_test", [order])
@@ -1188,7 +1188,7 @@ class PaystackCheckoutTests(TestCase):
         self.assertEqual(order.payment_method, "paystack")
         self.assertEqual(order.branch, self.branch)
         self.assertEqual(order.customer_email, "chinedu@example.com")
-        self.assertTrue(order.payment_reference.startswith("shardoc-"))
+        self.assertTrue(order.payment_reference.startswith("shadorc-"))
         self.assertFalse(order.is_paid)
         self.assertEqual(order.service_fee, Decimal("75.00"))
         self.product.refresh_from_db()
@@ -1276,7 +1276,7 @@ class PaystackCheckoutTests(TestCase):
         verify_transaction,
         send_receipt,
     ):
-        reference = "shardoc-test-reference"
+        reference = "shadorc-test-reference"
         order = Order.objects.create(
             branch=self.branch,
             customer_name="Chinedu",
@@ -1333,7 +1333,7 @@ class PaystackCheckoutTests(TestCase):
             customer_phone="08030000000",
             customer_email="chinedu@example.com",
             payment_method="paystack",
-            payment_reference="shardoc-branch-receipt",
+            payment_reference="shadorc-branch-receipt",
             is_paid=True,
             total_amount=Decimal(str(self.product.price)),
             service_fee=Decimal("50.00"),
@@ -1392,7 +1392,7 @@ class PaystackCheckoutTests(TestCase):
         self.branch.email = "branch@example.com"
         self.branch.save(update_fields=["email"])
         send_branch_receipt.return_value = True
-        reference = "shardoc-webhook-reference"
+        reference = "shadorc-webhook-reference"
         order = Order.objects.create(
             branch=self.branch,
             customer_name="Chinedu",
@@ -1465,7 +1465,7 @@ class PaystackCheckoutTests(TestCase):
         send_receipt,
         send_branch_receipt,
     ):
-        reference = "shardoc-webhook-retry"
+        reference = "shadorc-webhook-retry"
         order = Order.objects.create(
             branch=self.branch,
             customer_name="Chinedu",
@@ -1959,7 +1959,7 @@ class ScannerPwaTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'facingMode: "environment"')
         self.assertContains(response, 'navigator.serviceWorker.register')
-        self.assertContains(response, "Shardoc Scan")
+        self.assertContains(response, "Shadorc Scan")
 
     def test_scanner_approves_then_collects_once(self):
         url = reverse("scanner_order_action")
@@ -1992,7 +1992,7 @@ class ScannerPwaTests(TestCase):
         worker = self.client.get(reverse("pwa_service_worker"))
 
         self.assertEqual(manifest.status_code, 200)
-        self.assertEqual(manifest.json()["name"], "Shardoc Bread Scanner")
+        self.assertEqual(manifest.json()["name"], "Shadorc Bread Scanner")
         self.assertEqual(manifest.json()["start_url"], "/staff/scanner/")
         self.assertEqual(worker.status_code, 200)
         self.assertEqual(worker["Service-Worker-Allowed"], "/")
@@ -2004,7 +2004,7 @@ class BranchSubaccountSignalTests(TestCase):
     @patch("shop.signals.create_subaccount", return_value="ACCT_created")
     @patch(
         "shop.signals.resolve_bank_account",
-        return_value={"account_name": "Shardoc Bakery"},
+        return_value={"account_name": "Shadorc Bakery"},
     )
     def test_saving_branch_with_bank_details_creates_paystack_subaccount(
         self,
@@ -2029,6 +2029,6 @@ class BranchSubaccountSignalTests(TestCase):
 
         branch.refresh_from_db()
         self.assertEqual(branch.paystack_subaccount_code, "ACCT_created")
-        self.assertEqual(branch.bank_account_name, "Shardoc Bakery")
+        self.assertEqual(branch.bank_account_name, "Shadorc Bakery")
         resolve_account.assert_called_once()
         create_subaccount.assert_called_once()

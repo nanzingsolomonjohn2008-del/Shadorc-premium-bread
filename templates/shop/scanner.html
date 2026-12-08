@@ -6,11 +6,11 @@
     <meta name="theme-color" content="#78350f">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Shardoc Scan">
+    <meta name="apple-mobile-web-app-title" content="Shadorc Scan">
     <link rel="manifest" href="{% url 'pwa_manifest' %}">
-    <link rel="icon" href="/static/shop/icons/shardoc-scan.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/static/shop/icons/shardoc-scan-192.png">
-    <title>Shardoc Bread Scanner</title>
+    <link rel="icon" href="/static/shop/icons/shadorc-scan.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/static/shop/icons/shadorc-scan-192.png">
+    <title>Shadorc Bread Scanner</title>
     <style>
         :root { color-scheme: light; font-family: system-ui, sans-serif; background: #fffaf0; color: #292524; }
         * { box-sizing: border-box; }
@@ -32,7 +32,7 @@
 <form hidden>{% csrf_token %}</form>
 <main>
     <header>
-        <h1>Shardoc Scan</h1>
+        <h1>Shadorc Scan</h1>
         <p class="muted">Scan a customer's paid-order QR code to verify pickup.</p>
         <p><a href="{% url 'branch_notification_email' %}">Manage payment receipt email</a></p>
     </header>
@@ -106,7 +106,7 @@
             const scannedUrl = new URL(decodedText);
             if (scannedUrl.origin !== window.location.origin ||
                 !scannedUrl.pathname.startsWith("/staff/verify/")) {
-                showResult("DENIED — This QR code is not a Shardoc pickup code.", false);
+                showResult("DENIED — This QR code is not a Shadorc pickup code.", false);
                 activeOrderId = null;
                 return;
             }

@@ -1,10 +1,10 @@
 ("use strict";
 
-const CACHE_NAME = "shardoc-scanner-v1";
+const CACHE_NAME = "shadorc-scanner-v1";
 const APP_ASSETS = [
     "/manifest.json",
-    "/static/shop/icons/shardoc-scan-192.png",
-    "/static/shop/icons/shardoc-scan-512.png"
+    "/static/shop/icons/shadorc-scan-192.png",
+    "/static/shop/icons/shadorc-scan-512.png"
 ];
 
 self.addEventListener("install", event => {

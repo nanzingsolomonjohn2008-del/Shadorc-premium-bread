@@ -123,12 +123,13 @@ DB_ENGINE = os.environ.get("DB_ENGINE", "sqlite").strip().lower()
 DB_CONN_MAX_AGE = int(os.environ.get("DB_CONN_MAX_AGE", "60"))
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 if DATABASE_URL:
+    requires_ssl = DATABASE_URL.lower().startswith(("postgres://", "postgresql://"))
     DATABASES = {
         "default": dj_database_url.parse(
             DATABASE_URL,
             conn_max_age=DB_CONN_MAX_AGE,
             conn_health_checks=True,
-            ssl_require=True,
+            ssl_require=requires_ssl,
         )
     }
 elif DB_ENGINE == "postgresql":
@@ -241,7 +242,7 @@ STORAGES = {
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-        "LOCATION": "shardoc-storefront-cache",
+        "LOCATION": "shadorc-storefront-cache",
         "TIMEOUT": 300,
         "OPTIONS": {"MAX_ENTRIES": 5000},
     }
@@ -267,7 +268,7 @@ EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS")
 EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL")
 DEFAULT_FROM_EMAIL = os.environ.get(
     "DEFAULT_FROM_EMAIL",
-    EMAIL_HOST_USER or "orders@shardoc.local",
+    EMAIL_HOST_USER or "orders@shadorc.local",
 )
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
 RESEND_FROM_EMAIL = os.environ.get(

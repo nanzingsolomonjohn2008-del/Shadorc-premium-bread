@@ -997,7 +997,7 @@ def initialize_paystack_payment(request):
             ) + service_fee
             if amount <= 0:
                 raise CheckoutError("The order total must be greater than zero.")
-            reference = f"shardoc-{secrets.token_urlsafe(24)}"
+            reference = f"shadorc-{secrets.token_urlsafe(24)}"
             orders, _ = _create_orders(
                 checkout,
                 "paystack",

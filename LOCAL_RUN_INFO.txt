@@ -18,7 +18,7 @@ HOW TO START THE WEBSITE
 1. Open PowerShell.
 2. Run:
 
-   cd "C:\Users\user\Desktop\codes\shardoc bread"
+   cd "C:\Users\user\Desktop\codes\shadorc bread"
    python manage.py migrate
    python manage.py runserver
 
